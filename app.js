@@ -409,6 +409,7 @@ const state = {
   tab: 'people',
   scale: 1,
   peopleSig: '',
+  presenceReady: false,
   bubbleTimers: new Map(),
   renderedChat: {},
   renderedAgenda: ''
@@ -1123,11 +1124,13 @@ function applyPresence(snapshot) {
     seen[uid] = true;
 
     let p = state.players.get(uid);
+    const isNew = !p;
     if (!p) {
       p = createPlayerObject(uid, raw);
       state.players.set(uid, p);
       mountPlayer(p);
     }
+    if (isNew && state.presenceReady) toast(p.name + ' 님이 들어왔어요');
     p.name = raw.name || p.name;
     p.glyph = raw.glyph || p.glyph;
     p.color = raw.color || p.color;
@@ -1170,6 +1173,7 @@ function applyPresence(snapshot) {
   } else {
     renderRoomUI();
   }
+  state.presenceReady = true;
 }
 
 function onBubble(uid, text) {
@@ -1237,6 +1241,7 @@ async function useStore(config) {
   state.chat = [];
   state.agenda = [];
   state.renderedChat = {};
+  state.presenceReady = false;
   renderChat();
   renderAgenda();
 
@@ -1890,7 +1895,7 @@ async function boot() {
     openModal($('#joinScrim'));
   }
 
-  if (state.dbValue && state.kind === 'firebase') {
+  if (state.dbValue && state.kind === 'firebase' && fromUrl) {
     try { localStorage.setItem(KEY_DB, state.dbValue); } catch (e) { /* noop */ }
   }
 }
