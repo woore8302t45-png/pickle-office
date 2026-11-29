@@ -767,7 +767,7 @@ async function createFirebaseStore(config) {
         h.presence(snap.val() || {});
       }, err => reportDbError(store, err)));
 
-      unsubs.push(dbMod.onValue(dbMod.query(dbMod.ref(db, base + '/chat'), dbMod.limitToLast(100)), snap => {
+      unsubs.push(dbMod.onValue(dbMod.query(dbMod.ref(db, base + '/chat'), dbMod.orderByKey(), dbMod.limitToLast(100)), snap => {
         const list = [];
         snap.forEach(child => {
           const v = child.val() || {};
